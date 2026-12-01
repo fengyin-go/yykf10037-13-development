@@ -9,6 +9,12 @@ from typing import Any
 
 from app.seed import SEED_ROWS
 
+# 恢复重建复开手续的子台账（工程项、验收凭据、损失补报、复工依据联、通行许可）：
+# 挂在业务模块之下参与存储与关联查询，但不计入业务模块看板。
+SUB_LEDGER_MODULES = frozenset({
+    "restore_item", "acceptance", "loss_report", "basis_slip", "passage_permit",
+})
+
 
 class Store:
     def __init__(self) -> None:
@@ -56,6 +62,8 @@ class Store:
     def overview(self) -> dict[str, object]:
         modules: list[dict[str, object]] = []
         for name in self.module_names():
+            if name in SUB_LEDGER_MODULES:
+                continue
             rows = self.rows(name)
             modules.append({
                 "name": name,
